@@ -107,21 +107,33 @@ dart pub get
 dart test          # 63 tests; all green confirms the install is sane
 ```
 
-### 3. Register the MCP server with Claude Code (global, user scope)
+### 3. Install as a Claude Code plugin (global, user scope)
+
+The repo ships its own marketplace manifest (`.claude-plugin/marketplace.json`) and plugin manifest (`.claude-plugin/plugin.json`). Register the marketplace, then install the plugin:
 
 ```bash
-claude mcp add flutter-design --scope user -- \
-  dart run ~/flutter-design/mcp/flutter-design-mcp/bin/server.dart
+claude plugin marketplace add ~/flutter-design
+claude plugin install flutter-design@flutter-design-local
 ```
 
-Verify Claude can talk to it:
+Verify:
 
 ```bash
+claude plugin list | grep -A 3 flutter-design
+# ❯ flutter-design@flutter-design-local
+#   Version: 0.1.0
+#   Scope: user
+#   Status: ✔ enabled
+
 claude mcp list | grep flutter-design
-# Expected: flutter-design: dart run ...server.dart - ✓ Connected
+# flutter-design: dart run …server.dart - ✓ Connected
 ```
 
-The user scope means every Claude Code session on this machine — in any project directory — can invoke the three tools (`generate_theme_data`, `audit_theme_contrast`, `audit_touch_targets`).
+This single install gives you:
+
+- **Skills** — `/flutter-design-flow`, `/flutter-design-tokens`, `/flutter-design-review`, etc., available in any project.
+- **MCP server** — `generate_theme_data`, `audit_theme_contrast`, `audit_touch_targets` auto-started when a session needs them (config lives in `.mcp.json` at the plugin root).
+- **Templates + references** — the philosophy library and the five `.template` files the generator renders.
 
 ### 4. Lint the skills (optional)
 
@@ -132,7 +144,8 @@ dart run dart_skills_lint --skills-directory ~/flutter-design/skills
 ### Uninstall
 
 ```bash
-claude mcp remove flutter-design --scope user
+claude plugin disable flutter-design@flutter-design-local
+claude plugin marketplace remove flutter-design-local
 ```
 
 ---

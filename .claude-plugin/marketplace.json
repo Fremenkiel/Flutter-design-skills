@@ -1,0 +1,18 @@
+{
+  "name": "flutter-design-local",
+  "owner": {
+    "name": "Kevin Wagner"
+  },
+  "metadata": {
+    "description": "Local marketplace for the flutter-design plugin checkout.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "flutter-design",
+      "source": "./",
+      "description": "End-to-end design-to-build skillset for Material 3 Flutter mobile apps.",
+      "version": "0.1.0"
+    }
+  ]
+}

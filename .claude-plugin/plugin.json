@@ -1,0 +1,17 @@
+{
+  "name": "flutter-design",
+  "description": "End-to-end design-to-build skillset for Material 3 Flutter mobile apps. Brief, IA, design tokens, scaffolded slice, ruthless review.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Kevin Wagner"
+  },
+  "license": "MIT",
+  "keywords": [
+    "flutter",
+    "material-3",
+    "design-tokens",
+    "design-system",
+    "accessibility",
+    "mobile"
+  ]
+}

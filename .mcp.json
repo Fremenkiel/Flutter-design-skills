@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "flutter-design": {
+      "command": "dart",
+      "args": [
+        "run",
+        "/Users/kevinwagner/flutter-design/mcp/flutter-design-mcp/bin/server.dart"
+      ]
+    }
+  }
+}
