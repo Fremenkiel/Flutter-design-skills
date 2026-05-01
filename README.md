@@ -83,15 +83,177 @@ Per-feature design artifacts land at `.design/<feature-slug>/mobile/` to coexist
 - **Form factors:** brief-driven, default `[compact, medium]`. Foldable, expanded, and large opt-in.
 - **Motion:** M3 `Easing` and `Durations` are the default. Per-philosophy overrides live in `AppMotion` (a `ThemeExtension`). All implicit animations respect `MediaQuery.disableAnimations`.
 
-## Verifying the install
+## Installation
+
+### Prerequisites
+
+- **Dart SDK ≥ 3.4** (`dart --version`).
+- **Flutter SDK ≥ 3.22** (only required at the host project's runtime; the MCP server itself is pure Dart).
+- **Claude Code CLI** with MCP support (`claude mcp list` should run).
+
+### 1. Get the plugin
 
 ```bash
-# Lint every SKILL.md against the agent-skills spec.
-dart run dart_skills_lint --skills-directory plugins/flutter-design/skills
-
-# (When MCP tools are implemented) start the server and query its tool catalogue.
-dart run plugins/flutter-design/mcp/flutter-design-mcp/bin/server.dart
+git clone https://github.com/<owner>/flutter-design.git ~/flutter-design
 ```
+
+Replace the path if you'd rather check it out elsewhere — every command below substitutes the location into a single template string.
+
+### 2. Build the MCP server
+
+```bash
+cd ~/flutter-design/mcp/flutter-design-mcp
+dart pub get
+dart test          # 63 tests; all green confirms the install is sane
+```
+
+### 3. Register the MCP server with Claude Code (global, user scope)
+
+```bash
+claude mcp add flutter-design --scope user -- \
+  dart run ~/flutter-design/mcp/flutter-design-mcp/bin/server.dart
+```
+
+Verify Claude can talk to it:
+
+```bash
+claude mcp list | grep flutter-design
+# Expected: flutter-design: dart run ...server.dart - ✓ Connected
+```
+
+The user scope means every Claude Code session on this machine — in any project directory — can invoke the three tools (`generate_theme_data`, `audit_theme_contrast`, `audit_touch_targets`).
+
+### 4. Lint the skills (optional)
+
+```bash
+dart run dart_skills_lint --skills-directory ~/flutter-design/skills
+```
+
+### Uninstall
+
+```bash
+claude mcp remove flutter-design --scope user
+```
+
+---
+
+## Usage — step-by-step on a real Flutter project
+
+The plugin orchestrates a full design-to-build flow. The first time through, follow it end-to-end; later you can invoke individual phases directly.
+
+### Step 1 — open the Flutter project
+
+```bash
+cd ~/projects/my-flutter-app
+claude
+```
+
+The plugin assumes a standard Flutter layout (`pubspec.yaml`, `lib/`, `test/`).
+
+### Step 2 — kick off the flow
+
+In the Claude session:
+
+```
+/flutter-design-flow
+```
+
+This is the orchestrator. It walks Phases 2 → 6 (brief → IA → tokens → build → review). For a focused subset, invoke individual phases:
+
+| You want | Slash command |
+|----------|---------------|
+| Just the brief | `/flutter-design-brief` |
+| Just the IA | `/flutter-information-architecture` |
+| Just regenerate tokens | `/flutter-design-tokens` |
+| Just the audit pass | `/flutter-design-review` |
+
+### Step 3 — author the brief
+
+Phase 2 produces `.design/<feature-slug>/mobile/DESIGN_BRIEF.md`. Claude asks for:
+
+- The feature name + one-line problem.
+- Target users + form factors (`compact`, `medium`, `expanded`, `large`).
+- Aesthetic philosophy — pick exactly one from the library (`Calm / Spatial`, `Density-First`, `Material You`, etc. — see the bottom of this file or `references/philosophy-library.md`).
+- Brand seed color (and optional secondary/tertiary).
+- Accessibility level (`AA` default, `AAA` opt-in) + touch-target minimum (default 48dp).
+- State management, data source, locales.
+
+Iterate with Claude until the brief reads true. The brief is the contract every later phase obeys.
+
+### Step 4 — generate tokens
+
+```
+/flutter-design-tokens
+```
+
+Under the hood this calls the MCP `generate_theme_data` tool, which:
+
+1. Parses `DESIGN_BRIEF.md`.
+2. Resolves the philosophy from `references/philosophy-library.yaml`.
+3. Renders five files into `lib/design/`:
+   - `design_tokens.dart` — raw values + `ThemeExtension`s.
+   - `color_schemes.dart` — light + dark `ColorScheme.fromSeed`.
+   - `typography.dart` — `TextTheme` per philosophy.
+   - `theme.dart` — composed `ThemeData`.
+   - `context_extensions.dart` — `context.spacing.md` ergonomics.
+4. Runs `dart format` so output is byte-stable across runs.
+
+Wire the theme into `MaterialApp`:
+
+```dart
+import 'package:my_app/design/theme.dart';
+
+return MaterialApp(
+  theme: AppTheme.light(),
+  darkTheme: AppTheme.dark(),
+  // ...
+);
+```
+
+### Step 5 — audit the tokens
+
+After tokens land, `/flutter-design-tokens` automatically runs `audit_theme_contrast` against the generated `ColorScheme`. Expect `status: pass` for any philosophy except deliberately-low-contrast ones (`Japanese Minimalism` at AAA strict will warn).
+
+If something fails, Claude surfaces the failing pair + a recommendation (reseed, bump `contrastLevel`, or override the role) and re-runs.
+
+### Step 6 — build the slice
+
+```
+/flutter-frontend
+```
+
+Phase 5. Spawns a build subagent that scaffolds `go_router` from the IA, wires Riverpod, sets up `flutter_localizations`, and ships every screen with loading / error / empty states. TDD-tiered: strict for repos/providers/parsers, co-gen for stateful widgets, integration tests always.
+
+### Step 7 — review
+
+```
+/flutter-design-review
+```
+
+Phase 6. Spawns a review subagent that:
+
+- Captures screenshots at every form factor × light/dark × text-scale combination from the brief.
+- Calls `audit_touch_targets` to flag any `IconButton` / `GestureDetector` / `InkWell` smaller than the brief's minimum.
+- Re-runs `audit_theme_contrast`.
+- Writes findings to `.design/<feature-slug>/mobile/DESIGN_REVIEW.md` with a "Must fix" / "Should fix" / "Nit" split.
+
+### Calling MCP tools directly (optional, advanced)
+
+The three tools are also callable from inside any Claude session via the standard MCP plumbing — useful when you want to audit a theme that wasn't generated through this flow:
+
+```
+Use the audit_theme_contrast tool with target.light = {…hex map…} and target.dark = {…hex map…} at level AA.
+```
+
+```
+Use the audit_touch_targets tool with paths = ["lib/features/journal"] and minimum_dp = 48.
+```
+
+### Troubleshooting
+
+- **`claude mcp list` shows `✗ Failed to connect`.** Run `dart run ~/flutter-design/mcp/flutter-design-mcp/bin/server.dart < /dev/null` directly — if it errors, the issue is in the server (file an issue with the stack trace). If it exits cleanly, the issue is in the Claude Code config; remove and re-add: `claude mcp remove flutter-design --scope user && claude mcp add flutter-design --scope user -- dart run ...`.
+- **Tokens regen produces a diff every time.** Likely your editor is auto-formatting differently from `dart format`. The MCP tool runs `dart format` on every output; configure your editor to match.
+- **Generated `theme.dart` won't compile.** Run `flutter pub get` in your project; the templates assume Material 3 (`flutter ≥ 3.22`).
 
 ## Philosophies supported
 
