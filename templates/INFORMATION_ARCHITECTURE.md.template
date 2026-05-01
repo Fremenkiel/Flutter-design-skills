@@ -1,0 +1,192 @@
+# Information Architecture: {{FEATURE_NAME}}
+
+**Feature slug:** `{{FEATURE_SLUG}}`
+**Created:** {{DATE}}
+**Brief:** [`DESIGN_BRIEF.md`](DESIGN_BRIEF.md)
+
+## Shell architecture
+
+- **Type:** `{{SHELL_TYPE}}` — `bottom-nav` | `drawer` | `nav-rail` | `none` (linear stack).
+- **Per form factor:**
+  - `compact` (< 600dp): {{COMPACT_SHELL}}
+  - `medium` (600–839dp): {{MEDIUM_SHELL}}
+  - `expanded` (840–1199dp): {{EXPANDED_SHELL}}
+  - `large` (≥ 1200dp): {{LARGE_SHELL}}
+
+## Navigation graph
+
+The full route tree, formatted for `go_router` consumption. Each entry: path, parent shell branch (if any), name, params, redirects, modal vs full-page.
+
+```yaml
+{{NAVIGATION_GRAPH}}
+# Example:
+# - branch: home
+#   shellRoute: StatefulShellBranch(initialLocation: '/')
+#   routes:
+#     - path: '/'
+#       name: home
+#       page: HomeScreen
+#       redirects: []
+#     - path: '/entry/:entryId'
+#       name: entryDetail
+#       page: EntryDetailScreen
+#       params: { entryId: String (required) }
+#       redirects: [signedInOnly]
+# - branch: profile
+#   shellRoute: StatefulShellBranch(initialLocation: '/profile')
+#   routes:
+#     - path: '/profile'
+#       name: profile
+#       page: ProfileScreen
+# - modals:
+#     - name: composeEntry
+#       parent: home
+#       presentation: modal-bottom-sheet (full)
+#       page: ComposeEntryScreen
+#     - name: confirmDelete
+#       parent: any
+#       presentation: dialog
+#       page: ConfirmDeleteDialog
+```
+
+## Screen inventory
+
+Every screen listed once. Frequency rank: 1 = most-used.
+
+| Rank | Screen name | Path | Purpose | Entry points | Exit points | Data dependencies |
+| ---- | ----------- | ---- | ------- | ------------ | ----------- | ----------------- |
+| 1    | {{SCREEN}}  | `/`  | {{P}}   | {{ENTRY}}    | {{EXIT}}    | {{DATA}}          |
+
+## User flows
+
+Critical paths from launch → outcome. One flow per heading. Each step: screen → action → response → system-back semantics.
+
+### {{FLOW_1_NAME}}
+
+1. {{STEP_1}}
+   - On back: {{BACK_SEMANTICS_1}}
+2. {{STEP_2}}
+   - If {{CONDITION_A}}: {{OUTCOME_A}}
+   - If {{CONDITION_B}}: {{OUTCOME_B}}
+3. {{FINAL_STEP}}
+
+### {{FLOW_2_NAME}}
+
+1. {{STEP_1}}
+2. ...
+
+## Modal vs route decisions
+
+When does an interaction use which presentation?
+
+| Interaction         | Presentation                       | Why                                                                           |
+| ------------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
+| Compose new entry   | Modal bottom sheet (full)          | Compose is contextual; user expects to dismiss without losing the home view.  |
+| Confirm delete      | Dialog                             | Two-button decision; small content; modal blocking is desired.                |
+| Pick a date         | Dialog (M3 DatePickerDialog)       | Standard M3 pattern; expected by users.                                       |
+| Filter list         | Bottom sheet (modal, expandable)   | Multi-control decision; user benefits from keeping the underlying list visible. |
+| Toast / confirmation | SnackBar                          | Non-blocking feedback; auto-dismissing.                                       |
+
+Add app-specific rules below.
+
+- {{APP_SPECIFIC_RULE_1}}
+
+## Deep link map
+
+```yaml
+schemes:
+  - https
+  - {{APP_SCHEME}}      # e.g., journal://
+hosts:
+  - {{APP_HOST}}        # e.g., app.journalapp.com
+patterns:
+  - pattern: '/entry/:entryId'
+    target: entryDetail
+    auth_required: true
+    fallback_when_unauthed: signIn
+    fallback_when_missing: home
+  - pattern: '/share/:shareToken'
+    target: sharedEntryView
+    auth_required: false
+    fallback_when_missing: home
+```
+
+## Form-factor adaptation
+
+For each declared form factor: which screens change behavior (not just size).
+
+### `compact` — phone portrait
+
+Default. Every screen designed first here.
+
+### `medium` — phone landscape, foldable, small tablet
+
+| Screen        | Adaptation                                                                       |
+| ------------- | -------------------------------------------------------------------------------- |
+| {{SCREEN}}    | {{ADAPTATION}}                                                                   |
+
+### `expanded` — tablet, foldable unfolded
+
+| Screen        | Adaptation                                                                       |
+| ------------- | -------------------------------------------------------------------------------- |
+| {{SCREEN}}    | {{ADAPTATION}}                                                                   |
+
+### `large` — desktop
+
+(Only if declared in brief.)
+
+| Screen        | Adaptation                                                                       |
+| ------------- | -------------------------------------------------------------------------------- |
+| {{SCREEN}}    | {{ADAPTATION}}                                                                   |
+
+## Gesture map
+
+Per-screen gestures — what triggers what.
+
+| Screen        | Gesture                  | Action                                                  |
+| ------------- | ------------------------ | ------------------------------------------------------- |
+| {{SCREEN}}    | swipe-back (iOS pop)     | Pop the route; preserve text-input state.               |
+| {{SCREEN}}    | pull-to-refresh          | Re-fetch the underlying data; show inline progress.     |
+| {{SCREEN}}    | long-press list item     | Open contextual menu (`MenuAnchor`).                    |
+| {{SCREEN}}    | swipe-to-dismiss         | Dismiss bottom sheet; AnimateOut with curve `emphasizedAccelerate`. |
+| {{SCREEN}}    | drag-to-reorder          | Re-order list; haptic on grab + drop.                   |
+
+## Onboarding stack
+
+Screens outside the main shell. Appears once. Trigger conditions and termination semantics.
+
+- **Trigger:** {{ONBOARDING_TRIGGER}} (e.g., first launch, after sign-in, after a major update with new permissions).
+- **Sequence:**
+  1. {{ONBOARDING_SCREEN_1}}
+  2. {{ONBOARDING_SCREEN_2}}
+  3. {{ONBOARDING_SCREEN_3}}
+- **Skip semantics:** {{SKIP_BEHAVIOR}} — can the user skip? Where do they land?
+- **Termination:** {{TERMINATION_EVENT}} — what marks onboarding-complete? Stored where?
+
+## Focus modes
+
+Full-bleed screens that hide chrome.
+
+| Screen        | What hides                | What shows                  | Exit                            |
+| ------------- | ------------------------- | --------------------------- | ------------------------------- |
+| {{SCREEN}}    | bottom-nav + appbar       | content + minimal close button | tap close, swipe down, system back |
+
+## Naming conventions
+
+One word per concept; consistent across screens.
+
+| Concept      | Label in UI    | Notes                                    |
+| ------------ | -------------- | ---------------------------------------- |
+| {{CONCEPT}}  | {{LABEL}}      | {{NOTE}}                                 |
+
+## Empty / loading / error catalog
+
+Per data-driven screen. Source of truth for Phase 5's mandatory state coverage.
+
+### {{SCREEN_NAME}}
+
+- **Empty:** {{EMPTY_DESCRIPTION}} — copy, illustration, primary CTA.
+- **Loading:** {{LOADING_DESCRIPTION}} — skeleton shape, shimmer cadence, expected duration.
+- **Error:** {{ERROR_DESCRIPTION}} — recovery action (retry / contact support / fallback to last-cached).
+
+(Repeat per data-driven screen.)

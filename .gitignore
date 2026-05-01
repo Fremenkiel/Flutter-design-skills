@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.iml
+
+# Dart / Flutter (for the MCP server impl when added)
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+pubspec.lock
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+
+# Generated docs
+doc/api/
+
+# OS / scratch
+*.log
+*.tmp
+.swp
+
+# Local design artifacts (per-project; should not live in plugin repo)
+.design/

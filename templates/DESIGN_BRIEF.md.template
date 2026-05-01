@@ -1,0 +1,129 @@
+# Design Brief: {{FEATURE_NAME}}
+
+**Feature slug:** `{{FEATURE_SLUG}}`
+**Created:** {{DATE}}
+**Status:** Draft / Active / Shipped
+**Owner:** {{OWNER}}
+
+## Problem
+
+{{PROBLEM}}
+
+> One paragraph from the user's perspective. Not technical. Not business metrics. The human friction.
+
+## Solution
+
+{{SOLUTION}}
+
+> One paragraph describing the experience that resolves the problem. Not a feature list — what the user does and what they feel.
+
+## Experience principles
+
+Three principles maximum that guide every design decision. Each principle resolves a tension.
+
+1. **{{PRINCIPLE_1}}** — {{PRINCIPLE_1_MEANING}}
+2. **{{PRINCIPLE_2}}** — {{PRINCIPLE_2_MEANING}}
+3. **{{PRINCIPLE_3}}** — {{PRINCIPLE_3_MEANING}}
+
+## Audience
+
+- **Primary user:** {{PRIMARY_USER}}
+- **Context of use:** {{CONTEXT_OF_USE}}
+- **Job to be done:** {{JTBD}}
+- **Motivation:** {{MOTIVATION}}
+
+## Success criteria
+
+What does success look like? Observable behavior, not metrics.
+
+- {{SUCCESS_1}}
+- {{SUCCESS_2}}
+- {{SUCCESS_3}}
+
+## Aesthetic direction
+
+- **Philosophy:** `{{PHILOSOPHY}}` — see `references/philosophy-library.md`.
+- **Tone:** {{TONE}}
+- **Reference apps:** {{REFERENCES}}
+- **Anti-references:** {{ANTI_REFERENCES}}
+- **Brand seed color:** `{{BRAND_SEED_HEX}}`
+- **Optional secondary seed:** `{{BRAND_SEED_SECONDARY_HEX}}` (or `null`)
+- **Optional tertiary seed:** `{{BRAND_SEED_TERTIARY_HEX}}` (or `null`)
+- **Philosophy overrides:** {{PHILOSOPHY_OVERRIDES}} (none, or specific dimensions with justification)
+- **Dynamic color (Android 12+):** {{DYNAMIC_COLOR_OPTED_IN}}
+
+## Engineering choices
+
+- **State management:** `{{STATE_MGMT}}` — one of `riverpod` (default) | `bloc` | `provider` | `change_notifier`.
+- **Routing:** `go_router` (always).
+- **Localization:** on (always). Locales: `{{LOCALES}}`.
+- **Data source:** `{{DATA_SOURCE}}` — one of `fixtures` | `http_stub` | `drift` | `none`.
+- **HTTP client:** `package:http` with `MockInterceptor` (when `data_source = http_stub`).
+- **Form factors:** `{{FORM_FACTORS}}` — non-empty subset of `[compact, medium, expanded, large]`.
+- **Adaptive shell:** `{{SHELL_TYPE}}` — `bottom-nav` (3–5 destinations) | `drawer` | `nav-rail` | `none`.
+
+## Accessibility
+
+- **Level:** `{{ACCESSIBILITY_LEVEL}}` — `AA` (default) or `AAA`.
+- **Touch target minimum:** `{{TOUCH_TARGET_MIN_DP}}` dp (default 48).
+- **Reduced motion:** always honored.
+- **High contrast:** always generated; switched at runtime via `MediaQuery.highContrastOf`.
+- **Per-screen waivers:** {{ACCESSIBILITY_WAIVERS}}
+
+  Format:
+  ```yaml
+  - screen: lib/features/<feature>/<file>.dart
+    rule: <rule_name>
+    reason: <why this exception exists>
+    mitigation: <what compensates for the gap>
+  ```
+
+## Existing patterns
+
+Components, tokens, and conventions already in the codebase that this design must respect or extend.
+
+- **Tokens:** {{EXISTING_TOKENS}} (`lib/design/` present? if so, philosophy: `<x>`)
+- **Components:** {{EXISTING_COMPONENTS}}
+- **Repositories / providers:** {{EXISTING_DATA_LAYER}}
+- **Routes already defined:** {{EXISTING_ROUTES}}
+- **Locales already configured:** {{EXISTING_LOCALES}}
+
+## Component inventory
+
+Every UI component this feature requires.
+
+| Component       | Status                | Notes    |
+| --------------- | --------------------- | -------- |
+| {{COMPONENT_1}} | Exists / Modify / New | {{NOTE}} |
+
+## Key interactions
+
+The critical interaction patterns — what the user does and what the interface does in response. Focus on state changes, transitions, gestures, haptics.
+
+- {{INTERACTION_1}}
+- {{INTERACTION_2}}
+
+## Performance budgets
+
+- **Cold start:** {{COLD_START_BUDGET_MS}} ms (e.g., < 1500ms on midrange Android).
+- **Animation FPS:** {{TARGET_FPS}} (60 default; 120 for high-refresh devices).
+- **First meaningful paint after route change:** {{FMP_BUDGET_MS}} ms.
+- **App size:** {{APP_SIZE_BUDGET_MB}} MB max.
+
+## Constraints
+
+- {{CONSTRAINT_1}}
+- {{CONSTRAINT_2}}
+
+## Out of scope
+
+What this brief explicitly does NOT cover. Be specific. Prevents scope creep during build.
+
+- {{OUT_OF_SCOPE_1}}
+- {{OUT_OF_SCOPE_2}}
+
+## Resolution log
+
+For decisions that took back-and-forth. Brief one-line why-this-not-that for future readers.
+
+- {{DECISION_1}}: {{RATIONALE_1}}

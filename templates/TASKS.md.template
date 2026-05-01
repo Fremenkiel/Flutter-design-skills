@@ -1,0 +1,80 @@
+# Build Tasks: {{FEATURE_NAME}}
+
+Generated from: [`DESIGN_BRIEF.md`](DESIGN_BRIEF.md), [`INFORMATION_ARCHITECTURE.md`](INFORMATION_ARCHITECTURE.md)
+Date: {{DATE}}
+Philosophy: `{{PHILOSOPHY}}`
+
+**Tier legend:**
+- `[TDD]` — strict red-green-refactor. Logic, parsing, validation, providers, repositories.
+- `[CO-GEN]` — write code + meaningful test together. Stateful interactive widgets.
+- `[CO-GEN-NO-TEST]` — write code; no widget test (covered by integration_test).
+- `[INT-TEST]` — the IA-walking integration test.
+
+## Foundation
+
+- [ ] **Update `pubspec.yaml`** `[CO-GEN-NO-TEST]` — Add `flutter_riverpod` + `riverpod_generator` + `riverpod_annotation` + `build_runner` + `riverpod_lint` + `custom_lint`; `go_router` ≥ 14.0; `flutter_localizations` + `intl`; `material_symbols_icons`; data-source deps per brief; `flutter_native_splash`. Run `flutter pub get`. _Reuses: existing pubspec; modifies version constraints if conflicting._
+- [ ] **Set up localization** `[CO-GEN-NO-TEST]` — Invoke `flutter-setup-localization`. Generate `l10n.yaml`, `lib/l10n/app_en.arb`. Wire into `MaterialApp.router`. Add a `Strings.of(context).appName` first reference to verify codegen runs. _New._
+- [ ] **Set up router** `[CO-GEN-NO-TEST]` — Invoke `flutter-setup-declarative-routing`. Produce `lib/app/router.dart` with every route from IA's navigation graph (StatefulShellRoute branches, modal routes, redirects, error route). _New._
+- [ ] **Apply architecture** `[CO-GEN-NO-TEST]` — Invoke `flutter-apply-architecture-best-practices`. Create `lib/data/`, `lib/features/<feature>/{presentation,application}/`, `lib/widgets/`. _New._
+- [ ] **Adaptive shell** `[CO-GEN]` — Implement `lib/app/shell.dart` matching IA's shell architecture: `NavigationBar` for compact, `NavigationRail` for medium, `NavigationDrawer` for expanded/large. Single shell that adapts via `context.formFactor`. Test: shell renders the correct nav widget at each breakpoint. _New._
+
+## Data plumbing
+
+- [ ] **Models + JSON** `[TDD]` — For each entity in the IA: model class, `fromJson` / `toJson`, `equatable`-style `==` and `hashCode`. Use `flutter-implement-json-serialization`. _New._
+- [ ] **Repository layer** `[TDD]` — Per the brief's data source: `LocalRepository` reading fixtures / `ApiRepository` over `http` with `MockInterceptor` / `DriftRepository` over `AppDatabase`. All return `Future<Result<T, AppFailure>>`. Tests cover: success, network error, parse error, empty result, large result. _New._
+- [ ] **Providers / notifiers** `[TDD]` — Riverpod (or chosen state mgmt) providers wrapping each repository call. `AsyncValue<T>` exposed for UI consumption. Tests cover loading → data → error transitions. _New._
+- [ ] **Fixtures** `[CO-GEN-NO-TEST]` — `assets/fixtures/<entity>.json` files representing realistic data. Cover: typical case, empty list case, error case (malformed JSON for negative testing). _New._
+
+## Core UI — by IA frequency rank
+
+(Insert one task per screen, in IA's frequency-rank order. Highest-frequency screen first because it sets the visual tone for everything that follows.)
+
+- [ ] **{{SCREEN_1_NAME}}** `[CO-GEN]` — {{SCREEN_1_DESCRIPTION}}. Loading + empty + error + data states. Reuses: `AppTheme`, `context.spacing/colors/text/motion`, `MaterialSymbols.X` icons. Modifies: nothing. New: `lib/features/<feature>/presentation/screens/{{screen_1_file}}.dart`, plus widget tests. _Establishes the philosophy visually — review carefully before proceeding to subsequent screens._
+- [ ] **{{SCREEN_2_NAME}}** `[CO-GEN]` — ...
+- [ ] **{{SCREEN_N_NAME}}** `[CO-GEN]` — ...
+
+## Reusable widgets
+
+(One task per reusable widget identified in the IA's component inventory. Each widget gets a `@Preview()` annotation when it's used on multiple screens.)
+
+- [ ] **{{WIDGET_1_NAME}}** `[CO-GEN]` — {{WIDGET_1_DESCRIPTION}}. Tokens-only styling. Add `@Preview()`. _New._
+
+## States & interactions
+
+- [ ] **Loading skeletons** `[CO-GEN]` — One reusable skeleton widget per repeating list type (entry-card skeleton, profile-row skeleton). Shimmer cadence from `context.motion.expressive`. _New._
+- [ ] **Empty states** `[CO-GEN]` — Per IA's empty/loading/error catalog. Each empty state has illustration + copy + CTA. _New._
+- [ ] **Error states** `[CO-GEN]` — Per catalog. Each shows the error category, a recovery action, and a way to contact support. _New._
+- [ ] **Pull-to-refresh** `[CO-GEN]` — Where IA gesture map declares it. Use `RefreshIndicator` (Material) wrapping the relevant ListView. _Modifies appropriate screens._
+- [ ] **Hero transitions** `[CO-GEN]` — Where IA gesture map declares it. Each Hero with `flightShuttleBuilder` for shape changes. Reduced-motion fallback to crossfade. _Modifies appropriate screens._
+- [ ] **Snack confirmations** `[CO-GEN]` — Theme-driven `SnackBar` for non-blocking confirmations. _Modifies appropriate screens._
+
+## Responsive
+
+(Only emit tasks for declared form factors beyond `compact`.)
+
+- [ ] **`medium` adaptations** `[CO-GEN]` — Per IA's form-factor adaptation table for `medium`. Update only the screens that change behavior — others inherit the compact layout via context-aware widgets. _Modifies relevant screens._
+- [ ] **`expanded` adaptations** `[CO-GEN]` — (only if declared) ...
+
+## Accessibility pass
+
+- [ ] **Semantic labels audit** `[CO-GEN-NO-TEST]` — Walk every screen; add `Semantics(label:…)` to every icon-only tappable; ensure form fields have labels; ensure headings are in order. _Modifies relevant widgets._
+- [ ] **Touch target audit** `[CO-GEN-NO-TEST]` — Run `audit_touch_targets` (MCP). Fix every `fail`. Document any waivers in the brief's accessibility section. _Modifies relevant widgets._
+- [ ] **Focus order** `[CO-GEN-NO-TEST]` — For every screen with non-default focus order, wrap in `FocusTraversalGroup`. Smoke-test via the integration test's keyboard pass.
+
+## Integration test
+
+- [ ] **Walk every IA route** `[INT-TEST]` — `integration_test/screen_walkthrough_test.dart`. Walks every route in the IA, captures screenshots at every declared form factor in light + dark + 100/130/200% text scales, plus once with `disableAnimations`, plus once with `highContrast`. Saves to `.design/<slug>/mobile/screenshots/`. _New, large file._
+
+## Build verification
+
+- [ ] **`flutter pub get`** — clean.
+- [ ] **`dart format .`** — applied.
+- [ ] **`dart analyze`** — clean.
+- [ ] **`flutter test`** — green.
+- [ ] **`flutter test integration_test/`** — green.
+- [ ] **`flutter build apk --debug`** — succeeds.
+- [ ] **`flutter build ios --debug`** — succeeds (macOS hosts only).
+
+## Review
+
+- [ ] **Run `/flutter-design-review`** — separate from this build phase. Triggered by user when ready.

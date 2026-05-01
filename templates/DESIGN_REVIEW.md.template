@@ -1,0 +1,107 @@
+# Design Review: {{FEATURE_NAME}}
+
+Reviewed against: [`DESIGN_BRIEF.md`](DESIGN_BRIEF.md), [`INFORMATION_ARCHITECTURE.md`](INFORMATION_ARCHITECTURE.md)
+Philosophy: `{{PHILOSOPHY}}`
+Accessibility level: `{{ACCESSIBILITY_LEVEL}}`
+Date: {{DATE}}
+Reviewer: flutter-design-review subagent
+
+## Summary
+
+{{SUMMARY}}
+
+> 2–3 sentences on overall quality and the biggest finding.
+
+## Static audit results
+
+| Audit                   | Status         | Findings                                                                        |
+| ----------------------- | -------------- | ------------------------------------------------------------------------------- |
+| `dart analyze`          | {{ANALYZE}}    | {{ANALYZE_NOTES}}                                                               |
+| `audit_theme_contrast`  | {{CONTRAST}}   | {{CONTRAST_NOTES}}                                                              |
+| `audit_touch_targets`   | {{TARGETS}}    | {{TARGETS_NOTES}}                                                               |
+| Raw `Duration` grep     | {{DURATION}}   | {{DURATION_NOTES}}                                                              |
+| Raw `Color(0x` grep     | {{COLOR}}      | {{COLOR_NOTES}}                                                                 |
+| Hardcoded English grep  | {{STRINGS}}    | {{STRINGS_NOTES}}                                                               |
+
+## Screenshots captured
+
+| Screenshot                                           | Form factor / brightness / text-scale / modifier | Description    |
+| ---------------------------------------------------- | ------------------------------------------------ | -------------- |
+| `screenshots/home-compact-light-100.png`             | compact / light / 100% / —                       | Home, default  |
+| `screenshots/home-compact-light-200.png`             | compact / light / 200% / —                       | Home, 200% txt |
+| `screenshots/home-compact-light-100-rm.png`          | compact / light / 100% / reduced-motion          | Home, motion off |
+| `screenshots/home-compact-light-100-hc.png`          | compact / light / 100% / high-contrast           | Home, hi-cnst  |
+| `screenshots/home-medium-dark-100.png`               | medium / dark / 100% / —                         | Home, tablet   |
+| ...                                                  | ...                                              | ...            |
+
+> All screenshots saved under `.design/<slug>/mobile/screenshots/`. Filenames encode (screen, form-factor, brightness, scale, modifier).
+
+## Must fix
+
+Items that block ship: broken functionality, accessibility failures (against the declared level), brief violations.
+
+1. **{{ISSUE_TITLE}}** — {{DESCRIPTION}}.
+   - Evidence: `screenshots/{{FILE}}` and `lib/{{PATH}}:{{LINE}}`.
+   - Fix: {{FIX_SUGGESTION}}.
+2. ...
+
+## Should fix
+
+Inconsistencies, missing states, responsive issues, philosophy drift.
+
+1. **{{ISSUE_TITLE}}** — {{DESCRIPTION}}.
+   - Evidence: ...
+   - Fix: ...
+2. ...
+
+## Could improve
+
+Polish, animation refinement, typography fine-tuning.
+
+1. **{{IDEA}}** — {{DESCRIPTION}}. _Suggestion: {{IDEA_FIX}}._
+2. ...
+
+## What works well
+
+The strongest aspects of this implementation. Specific. Reference screenshots so the team can preserve these patterns going forward.
+
+1. **{{STRENGTH_TITLE}}** — {{DESCRIPTION}}. See `screenshots/{{FILE}}`.
+2. **{{STRENGTH_TITLE}}** — {{DESCRIPTION}}.
+
+## Brief & IA cross-references
+
+Confirm each major brief / IA section is honored.
+
+| Section                    | Status         | Notes                                                                          |
+| -------------------------- | -------------- | ------------------------------------------------------------------------------ |
+| Philosophy fidelity        | {{STATUS}}     | {{NOTES}}                                                                      |
+| Aesthetic direction        | {{STATUS}}     | {{NOTES}}                                                                      |
+| Reference apps alignment   | {{STATUS}}     | {{NOTES}}                                                                      |
+| Anti-references avoided    | {{STATUS}}     | {{NOTES}}                                                                      |
+| Form factors implemented   | {{STATUS}}     | {{NOTES}}                                                                      |
+| Locales supported          | {{STATUS}}     | {{NOTES}}                                                                      |
+| Data source wired          | {{STATUS}}     | {{NOTES}}                                                                      |
+| State management           | {{STATUS}}     | {{NOTES}}                                                                      |
+| Empty/loading/error states | {{STATUS}}     | {{NOTES}}                                                                      |
+| Out-of-scope respected     | {{STATUS}}     | {{NOTES}}                                                                      |
+
+## Waivers honored
+
+Per the brief's accessibility waivers:
+
+| Waiver                                          | Mitigation present?  | Verified                            |
+| ----------------------------------------------- | -------------------- | ----------------------------------- |
+| {{WAIVER_PATH}} — {{WAIVER_RULE}}               | {{YES_NO}}           | `lib/{{MITIGATION_PATH}}`           |
+
+## Performance observations
+
+(From profile-mode integration_test runs, when available.)
+
+| Screen          | Cold-start ms | First frame ms | Animation FPS  | Notes                       |
+| --------------- | ------------- | -------------- | -------------- | --------------------------- |
+| {{SCREEN}}      | {{COLD}}      | {{FIRST}}      | {{FPS}}        | {{NOTES}}                   |
+
+## Next steps
+
+- {{NEXT_STEP_1}}
+- {{NEXT_STEP_2}}

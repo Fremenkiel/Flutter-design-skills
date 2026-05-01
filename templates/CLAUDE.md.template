@@ -1,0 +1,82 @@
+# {{PROJECT_NAME}}
+
+Flutter mobile project using the `flutter-design` plugin's design system. This `CLAUDE.md` biases every Claude Code session in this repo toward the standards declared in `.design/<slug>/mobile/DESIGN_BRIEF.md`.
+
+## How to do design work in this repo
+
+When making any visual or interaction change:
+
+1. **Read the active brief.** `.design/<slug>/mobile/DESIGN_BRIEF.md` defines the philosophy, accessibility level, form factors, and out-of-scope list. If the change is out of scope, refuse and ask the user.
+2. **Read the IA.** `.design/<slug>/mobile/INFORMATION_ARCHITECTURE.md` is the source of truth for navigation, screen flows, modal vs route decisions, gesture map, and empty/loading/error catalog.
+3. **Read the tokens.** `lib/design/{design_tokens,color_schemes,typography,theme,context_extensions}.dart` are the only valid source of color, spacing, radius, motion, elevation, and breakpoint values. Reading raw constants is a smell.
+4. **Use `context.*` accessors.** `context.spacing.md`, `context.colors.primary`, `context.text.bodyMedium`, `context.motion.standard`, `context.radius.lg`, `context.formFactor`, `context.isCompact`. Never `Theme.of(context).extension<...>()` directly.
+
+## Hard rules
+
+- **`useMaterial3: true` always.** No Material 2 exceptions.
+- **No raw `Color(0x...)` in widget code.** Use `context.colors.<role>`. The only file that ever names hex is `lib/design/design_tokens.dart`.
+- **No raw `Duration(milliseconds: N)` in widget code.** Use `context.motion.<token>`. Phase 6 review fails the build if this rule is violated.
+- **No hardcoded user-facing English strings.** All strings via `AppLocalizations.of(context).<key>` (or `Strings.of(context).<key>`, depending on the project's l10n pattern). The only exceptions are `Semantics(label:…)` debug-only diagnostics.
+- **48dp touch target minimum.** Set via theme; if you wrap a tappable in a `SizedBox`, never go below 48×48 without a documented waiver.
+- **Every data-driven screen ships loading + error + empty states.** No exceptions. Phase 6 review verifies.
+- **Reduced motion respected.** Implicit animations read `context.motion.*` which collapses to zero when `MediaQuery.disableAnimations` is true. Never bypass.
+- **`useMaterial3: true` adaptive page transitions.** `CupertinoPageTransitionsBuilder` on iOS, philosophy-appropriate builder on Android. Set in `theme.dart`.
+
+## State management
+
+This project uses **`{{STATE_MGMT}}`**. Never introduce a second state-management package. New state lives in:
+- Riverpod: `lib/features/<feature>/application/<thing>_provider.dart`.
+- Bloc: `lib/features/<feature>/application/<thing>_bloc.dart`.
+- Provider: `lib/features/<feature>/application/<thing>_notifier.dart`.
+
+Async data exposes `AsyncValue<T>` (Riverpod) or equivalent state pattern. UI never calls a repository directly — always via the provider/bloc.
+
+## Routing
+
+`lib/app/router.dart` is the single `GoRouter` instance. Adding a new screen requires:
+1. Updating the IA (`.design/<slug>/mobile/INFORMATION_ARCHITECTURE.md`) — yes, even for "small" routes.
+2. Adding the `GoRoute` (or `StatefulShellBranch` member, or modal route) in `router.dart`.
+3. Updating `integration_test/screen_walkthrough_test.dart` to walk through the new route.
+
+Never `Navigator.push` ad-hoc — always go through `context.go(...)` or `context.push(...)` so deep links work.
+
+## Localization
+
+All locales declared in the brief have an `app_<locale>.arb` under `lib/l10n/`. New strings:
+1. Add to `app_en.arb` (the canonical source).
+2. Run `flutter gen-l10n` (or it runs via `flutter pub get`'s codegen hook).
+3. Add to other locales' `.arb` files; `null`-out for now if translation isn't ready (codegen fails the build with a clear message).
+
+## Data layer
+
+Repositories live at `lib/data/repositories/`. They wrap the brief's chosen data source:
+- `fixtures` → reads `assets/fixtures/*.json` via `rootBundle`.
+- `http_stub` → uses `package:http` with the `MockInterceptor` registered in dev.
+- `drift` → queries `lib/data/database/app_database.dart`.
+
+Repositories return `Future<Result<T, AppFailure>>` (or `AsyncValue<T>` directly). Errors are typed; never `throw String`.
+
+## Testing
+
+- **Logic** (parsers, validators, providers, repositories) — strict TDD via `superpowers:test-driven-development`. Unit tests in `test/`.
+- **Stateful widgets** (forms, sliders, sheets) — co-gen widget tests in `test/`.
+- **Layout/decoration widgets** — no widget tests; covered by integration tests.
+- **Integration test** — `integration_test/screen_walkthrough_test.dart` walks every IA route and captures screenshots for design review.
+
+## Phase commands
+
+| When                                              | Run                                  |
+| ------------------------------------------------- | ------------------------------------ |
+| Starting a new feature                            | `/flutter-design-flow`               |
+| Updating the brief                                | `/flutter-design-brief`              |
+| Updating IA                                       | `/flutter-information-architecture`  |
+| Regenerating tokens after a brief change          | `/flutter-design-tokens`             |
+| Re-tasking after IA change                        | `/flutter-brief-to-tasks`            |
+| Building the slice                                | `/flutter-frontend`                  |
+| Running design review                             | `/flutter-design-review`             |
+
+## Project-specific notes
+
+{{PROJECT_NOTES}}
+
+> Add anything here that's specific to this project: brand assets path, custom MCP servers, deployment quirks, environment variables, build-flavor differences.
