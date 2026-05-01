@@ -1,0 +1,608 @@
+# philosophy-library.yaml — machine-readable mirror of philosophy-library.md.
+#
+# When adding or changing a philosophy: also update philosophy-library.md
+# (the human-readable source). The two MUST stay in sync; CI diffs the
+# philosophy name lists between these files.
+#
+# Field reference:
+#   spacing.base_dp        4 | 8                  Base unit driving the multiplier curve.
+#   spacing.curve          tight | balanced | spacious
+#   spacing.values         { xxs..xxxl }          dp values per scale step.
+#   radius.profile         sharp | medium | pill | expressive
+#   radius.values          { xs..xl }             dp values per scale step.
+#   motion.durations_ms    { instant..expressive } ms per duration class.
+#   motion.curves          { standard, emphasized, emphasized_accelerate, emphasized_decelerate, legacy } M3 curve tokens.
+#   motion.profile         human-readable label surfaced in generated header.
+#   elevation.profile      flat | m3-default | heavy
+#   elevation.values       6-element list, levels 0..5.
+#   typography.display     { font_family, weight, tracking_pct }
+#   typography.headline    { font_family, weight, tracking_pct }
+#   typography.body        { font_family, weight, tracking_pct }
+#   typography.title_weights/label_weights { large, medium, small }
+#   typography.mono        nullable; font family for tabular numerals.
+#   color.contrast_level   -1.0..1.0; passed to ColorScheme.fromSeed.
+#   color.neutral_chroma   0.0..1.0; multiplier on the M3 neutral palette chroma.
+#   density.visual         standard | comfortable | compact
+#   components.*           per-component theme overrides (see template keys).
+#   aesthetic.shadows      flat | soft | heavy
+#   aesthetic.glass        disabled | light | heavy
+#   mobile_rating          strong | medium | weak
+#   notes                  Free-form delta description, surfaced in code comments.
+$version: 1
+
+philosophies:
+  - name: "Dieter Rams"
+    spacing:
+      base_dp: 8
+      curve: balanced
+      values: { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
+    radius:
+      profile: sharp
+      values: { xs: 0, sm: 2, md: 4, lg: 6, xl: 8 }
+    motion:
+      durations_ms: { instant: 50, fast: 120, standard: 200, slow: 320, expressive: 500 }
+      curves:
+        standard: Easing.standard
+        emphasized: Easing.standard
+        emphasized_accelerate: Easing.standardAccelerate
+        emphasized_decelerate: Easing.standardDecelerate
+        legacy: Easing.legacy
+      profile: "M3 standard everywhere"
+    elevation:
+      profile: flat
+      values: [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
+    typography:
+      display: { font_family: "Inter", weight: w500, tracking_pct: -1.0 }
+      headline: { font_family: "Inter", weight: w500, tracking_pct: -0.5 }
+      body: { font_family: "Inter", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w500, medium: w500, small: w500 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 0.4
+    density:
+      visual: standard
+    components:
+      app_bar_center_title: false
+      button_radius_token: sm
+      button_min_height: 48
+      card_elevation_token: level0
+      card_outline: hairline
+      nav_bar_height: 80
+      nav_label_behavior: alwaysShow
+      page_transition_android: ZoomPageTransitionsBuilder
+      splash_factory: InkSparkle
+    aesthetic:
+      shadows: flat
+      glass: disabled
+    mobile_rating: strong
+    notes: "Subtractive design. Cards: 0 elevation, hairline outline. Buttons: 4dp radius. AppBar: not center."
+
+  - name: "Swiss / International"
+    spacing:
+      base_dp: 4
+      curve: tight
+      values: { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
+    radius:
+      profile: sharp
+      values: { xs: 0, sm: 0, md: 2, lg: 4, xl: 4 }
+    motion:
+      durations_ms: { instant: 50, fast: 100, standard: 180, slow: 280, expressive: 400 }
+      curves:
+        standard: Easing.standard
+        emphasized: Easing.standard
+        emphasized_accelerate: Easing.standardAccelerate
+        emphasized_decelerate: Easing.standardDecelerate
+        legacy: Easing.legacy
+      profile: "M3 standard, never bounce/elastic"
+    elevation:
+      profile: flat
+      values: [0.0, 0.0, 0.5, 1.0, 1.5, 2.0]
+    typography:
+      display: { font_family: "IBM Plex Sans", weight: w500, tracking_pct: -1.0 }
+      headline: { font_family: "IBM Plex Sans", weight: w500, tracking_pct: -0.5 }
+      body: { font_family: "IBM Plex Sans", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w500, medium: w500, small: w500 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: "IBM Plex Mono"
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 0.2
+    density:
+      visual: compact
+    components:
+      app_bar_center_title: false
+      button_radius_token: xs
+      button_min_height: 44
+      card_elevation_token: level0
+      card_outline: hairline
+      nav_bar_height: 72
+      nav_label_behavior: alwaysShow
+      page_transition_android: FadeForwardsPageTransitionsBuilder
+      splash_factory: NoSplash
+    aesthetic:
+      shadows: flat
+      glass: disabled
+    mobile_rating: medium
+    notes: "Strict grid. Single neutral seed. Cards: 0 radius. Chips: 0 radius. AppBar: not center."
+
+  - name: "Brutalist"
+    spacing:
+      base_dp: 4
+      curve: tight
+      values: { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
+    radius:
+      profile: sharp
+      values: { xs: 0, sm: 0, md: 0, lg: 0, xl: 0 }
+    motion:
+      durations_ms: { instant: 30, fast: 80, standard: 120, slow: 200, expressive: 280 }
+      curves:
+        standard: Curves.linear
+        emphasized: Curves.linear
+        emphasized_accelerate: Curves.easeIn
+        emphasized_decelerate: Curves.easeOut
+        legacy: Curves.linear
+      profile: "Linear or sharp ease — no soft easing"
+    elevation:
+      profile: heavy
+      values: [0.0, 1.0, 2.0, 4.0, 6.0, 8.0]
+    typography:
+      display: { font_family: "Space Grotesk", weight: w800, tracking_pct: 0.0 }
+      headline: { font_family: "Space Grotesk", weight: w700, tracking_pct: 0.0 }
+      body: { font_family: "Inter", weight: w500, tracking_pct: 0.0 }
+      title_weights: { large: w700, medium: w700, small: w700 }
+      label_weights: { large: w700, medium: w600, small: w600 }
+      mono: "JetBrains Mono"
+    color:
+      contrast_level: 1.0
+      neutral_chroma: 0.0
+    density:
+      visual: standard
+    components:
+      app_bar_center_title: false
+      button_radius_token: xs
+      button_min_height: 48
+      card_elevation_token: level0
+      card_outline: thick
+      nav_bar_height: 72
+      nav_label_behavior: alwaysShow
+      page_transition_android: CupertinoPageTransitionsBuilder
+      splash_factory: NoSplash
+    aesthetic:
+      shadows: heavy
+      glass: disabled
+    mobile_rating: weak
+    notes: "Aggressive. Type-led. Cards: 2dp solid border. Buttons: 0 radius, 2dp border, no elevation. AppBar bold."
+
+  - name: "Editorial"
+    spacing:
+      base_dp: 8
+      curve: spacious
+      values: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 40, xxl: 64, xxxl: 96 }
+    radius:
+      profile: sharp
+      values: { xs: 0, sm: 2, md: 4, lg: 6, xl: 8 }
+    motion:
+      durations_ms: { instant: 50, fast: 150, standard: 250, slow: 400, expressive: 700 }
+      curves:
+        standard: Easing.standard
+        emphasized: Easing.emphasized
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 emphasized for content reveals; standard for system motion"
+    elevation:
+      profile: flat
+      values: [0.0, 0.0, 0.5, 1.0, 1.5, 2.0]
+    typography:
+      display: { font_family: "Source Serif Pro", weight: w400, tracking_pct: -2.0 }
+      headline: { font_family: "Source Serif Pro", weight: w400, tracking_pct: -1.5 }
+      body: { font_family: "Inter", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w500, medium: w500, small: w500 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 0.3
+    density:
+      visual: standard
+    components:
+      app_bar_center_title: false
+      button_radius_token: sm
+      button_min_height: 48
+      card_elevation_token: level0
+      card_outline: hairline
+      nav_bar_height: 80
+      nav_label_behavior: alwaysShow
+      page_transition_android: FadeForwardsPageTransitionsBuilder
+      splash_factory: InkRipple
+    aesthetic:
+      shadows: flat
+      glass: disabled
+    mobile_rating: medium
+    notes: "Magazine-quality typography. AppBar: not center, large title scrolled. Cards: 0 radius, hairline."
+
+  - name: "Japanese Minimalism"
+    spacing:
+      base_dp: 8
+      curve: spacious
+      values: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 40, xxl: 64, xxxl: 144 }
+    radius:
+      profile: medium
+      values: { xs: 0, sm: 4, md: 8, lg: 12, xl: 16 }
+    motion:
+      durations_ms: { instant: 60, fast: 180, standard: 300, slow: 500, expressive: 800 }
+      curves:
+        standard: Easing.emphasizedDecelerate
+        emphasized: Easing.emphasizedDecelerate
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 emphasized-decelerate, soft-out everything"
+    elevation:
+      profile: flat
+      values: [0.0, 0.0, 0.5, 1.0, 1.5, 2.0]
+    typography:
+      display: { font_family: "Noto Serif JP", weight: w400, tracking_pct: -1.0 }
+      headline: { font_family: "Noto Serif JP", weight: w400, tracking_pct: -0.5 }
+      body: { font_family: "Noto Sans JP", weight: w400, tracking_pct: 0.5 }
+      title_weights: { large: w400, medium: w400, small: w400 }
+      label_weights: { large: w500, medium: w400, small: w400 }
+      mono: null
+    color:
+      contrast_level: -0.5
+      neutral_chroma: 0.5
+    density:
+      visual: standard
+    components:
+      app_bar_center_title: false
+      button_radius_token: md
+      button_min_height: 48
+      card_elevation_token: level0
+      card_outline: none
+      nav_bar_height: 80
+      nav_label_behavior: onlyShowSelected
+      page_transition_android: FadeForwardsPageTransitionsBuilder
+      splash_factory: InkRipple
+    aesthetic:
+      shadows: flat
+      glass: disabled
+    mobile_rating: strong
+    notes: "Negative space is a primary actor. Bottom-sheet: extra-large radius. Cards: warm neutral surface. Iconbar: ghost."
+
+  - name: "Scandinavian"
+    spacing:
+      base_dp: 8
+      curve: balanced
+      values: { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
+    radius:
+      profile: medium
+      values: { xs: 4, sm: 8, md: 12, lg: 16, xl: 20 }
+    motion:
+      durations_ms: { instant: 50, fast: 140, standard: 240, slow: 380, expressive: 580 }
+      curves:
+        standard: Easing.standard
+        emphasized: Easing.emphasized
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 standard"
+    elevation:
+      profile: m3-default
+      values: [0.0, 1.0, 3.0, 6.0, 8.0, 12.0]
+    typography:
+      display: { font_family: "Inter", weight: w500, tracking_pct: -0.5 }
+      headline: { font_family: "Inter", weight: w500, tracking_pct: -0.25 }
+      body: { font_family: "Inter", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w500, medium: w500, small: w500 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 0.5
+    density:
+      visual: standard
+    components:
+      app_bar_center_title: false
+      button_radius_token: lg
+      button_min_height: 48
+      card_elevation_token: level1
+      card_outline: none
+      nav_bar_height: 80
+      nav_label_behavior: alwaysShow
+      page_transition_android: FadeForwardsPageTransitionsBuilder
+      splash_factory: InkRipple
+    aesthetic:
+      shadows: soft
+      glass: disabled
+    mobile_rating: strong
+    notes: "Functional warmth. Cards: surfaceContainerLow. Navbar: indicator on, large radius."
+
+  - name: "Material You"
+    spacing:
+      base_dp: 4
+      curve: balanced
+      values: { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
+    radius:
+      profile: expressive
+      values: { xs: 8, sm: 12, md: 16, lg: 20, xl: 28 }
+    motion:
+      durations_ms: { instant: 50, fast: 150, standard: 250, slow: 400, expressive: 600 }
+      curves:
+        standard: Easing.standard
+        emphasized: Easing.emphasized
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 emphasized everywhere user-initiated"
+    elevation:
+      profile: m3-default
+      values: [0.0, 1.0, 3.0, 6.0, 8.0, 12.0]
+    typography:
+      display: { font_family: "Roboto Flex", weight: w500, tracking_pct: -0.25 }
+      headline: { font_family: "Roboto Flex", weight: w500, tracking_pct: -0.25 }
+      body: { font_family: "Roboto Flex", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w500, medium: w500, small: w500 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 1.0
+    density:
+      visual: standard
+    components:
+      app_bar_center_title: true
+      button_radius_token: xl
+      button_min_height: 48
+      card_elevation_token: level1
+      card_outline: none
+      nav_bar_height: 80
+      nav_label_behavior: alwaysShow
+      page_transition_android: ZoomPageTransitionsBuilder
+      splash_factory: InkSparkle
+    aesthetic:
+      shadows: soft
+      glass: disabled
+    mobile_rating: strong
+    notes: "Dynamic color from system if available. FAB extended on key screens."
+
+  - name: "Material You Expressive"
+    spacing:
+      base_dp: 4
+      curve: balanced
+      values: { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
+    radius:
+      profile: expressive
+      values: { xs: 12, sm: 16, md: 20, lg: 28, xl: 32 }
+    motion:
+      durations_ms: { instant: 50, fast: 150, standard: 280, slow: 450, expressive: 700 }
+      curves:
+        standard: Easing.emphasized
+        emphasized: Easing.emphasized
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 emphasized + spring-physics for primary actions; emphasized-decelerate for sheets"
+    elevation:
+      profile: m3-default
+      values: [0.0, 1.0, 3.0, 6.0, 8.0, 12.0]
+    typography:
+      display: { font_family: "Roboto Flex", weight: w700, tracking_pct: -0.25 }
+      headline: { font_family: "Roboto Flex", weight: w600, tracking_pct: -0.25 }
+      body: { font_family: "Roboto Flex", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w600, medium: w600, small: w600 }
+      label_weights: { large: w600, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 1.0
+    density:
+      visual: comfortable
+    components:
+      app_bar_center_title: true
+      button_radius_token: xl
+      button_min_height: 56
+      card_elevation_token: level2
+      card_outline: none
+      nav_bar_height: 84
+      nav_label_behavior: alwaysShow
+      page_transition_android: ZoomPageTransitionsBuilder
+      splash_factory: InkSparkle
+    aesthetic:
+      shadows: soft
+      glass: disabled
+    mobile_rating: strong
+    notes: "Maximalist sibling of Material You. NavigationBar height 84. FAB extended/lowered. Switches with springy thumb."
+
+  - name: "Calm / Spatial"
+    spacing:
+      base_dp: 8
+      curve: spacious
+      values: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 40, xxl: 64, xxxl: 144 }
+    radius:
+      profile: medium
+      values: { xs: 8, sm: 12, md: 16, lg: 20, xl: 24 }
+    motion:
+      durations_ms: { instant: 80, fast: 200, standard: 350, slow: 550, expressive: 850 }
+      curves:
+        standard: Easing.emphasizedDecelerate
+        emphasized: Easing.emphasizedDecelerate
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 emphasized-decelerate everywhere; never fast-in"
+    elevation:
+      profile: flat
+      values: [0.0, 0.0, 0.5, 1.0, 1.5, 2.0]
+    typography:
+      display: { font_family: "Inter", weight: w300, tracking_pct: -1.5 }
+      headline: { font_family: "Inter", weight: w400, tracking_pct: -0.5 }
+      body: { font_family: "Inter", weight: w400, tracking_pct: 0.5 }
+      title_weights: { large: w500, medium: w500, small: w500 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 0.4
+    density:
+      visual: comfortable
+    components:
+      app_bar_center_title: false
+      button_radius_token: lg
+      button_min_height: 56
+      card_elevation_token: level0
+      card_outline: none
+      nav_bar_height: 88
+      nav_label_behavior: alwaysShow
+      page_transition_android: FadeForwardsPageTransitionsBuilder
+      splash_factory: InkRipple
+    aesthetic:
+      shadows: flat
+      glass: disabled
+    mobile_rating: strong
+    notes: "Generous whitespace. Single hero per screen. Bottom-sheet: drag-handle prominent. Cards: zero elevation, soft surface."
+
+  - name: "Density-First"
+    spacing:
+      base_dp: 4
+      curve: tight
+      values: { xxs: 2, xs: 4, sm: 6, md: 8, lg: 12, xl: 16, xxl: 24, xxxl: 32 }
+    radius:
+      profile: sharp
+      values: { xs: 2, sm: 4, md: 6, lg: 8, xl: 8 }
+    motion:
+      durations_ms: { instant: 30, fast: 100, standard: 160, slow: 240, expressive: 320 }
+      curves:
+        standard: Easing.standardAccelerate
+        emphasized: Easing.standardAccelerate
+        emphasized_accelerate: Easing.standardAccelerate
+        emphasized_decelerate: Easing.standardDecelerate
+        legacy: Easing.legacy
+      profile: "M3 standard-accelerate; no bounces"
+    elevation:
+      profile: flat
+      values: [0.0, 0.0, 0.5, 1.0, 1.5, 2.0]
+    typography:
+      display: { font_family: "Inter", weight: w600, tracking_pct: -0.5 }
+      headline: { font_family: "Inter", weight: w600, tracking_pct: -0.25 }
+      body: { font_family: "Inter", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w600, medium: w600, small: w600 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: "IBM Plex Mono"
+    color:
+      contrast_level: 0.5
+      neutral_chroma: 0.2
+    density:
+      visual: compact
+    components:
+      app_bar_center_title: false
+      button_radius_token: sm
+      button_min_height: 40
+      card_elevation_token: level0
+      card_outline: hairline
+      nav_bar_height: 64
+      nav_label_behavior: alwaysShow
+      page_transition_android: FadeForwardsPageTransitionsBuilder
+      splash_factory: NoSplash
+    aesthetic:
+      shadows: flat
+      glass: disabled
+    mobile_rating: strong
+    notes: "Information rich. Tabular. DataTable theme prominent. Navbar shorter, label-always. NoSplash factory."
+
+  - name: "Storytelling"
+    spacing:
+      base_dp: 8
+      curve: spacious
+      values: { xxs: 4, xs: 8, sm: 16, md: 24, lg: 32, xl: 48, xxl: 72, xxxl: 120 }
+    radius:
+      profile: expressive
+      values: { xs: 12, sm: 20, md: 28, lg: 32, xl: 40 }
+    motion:
+      durations_ms: { instant: 60, fast: 200, standard: 400, slow: 700, expressive: 1100 }
+      curves:
+        standard: Easing.emphasized
+        emphasized: Easing.emphasized
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 emphasized; spring-physics for hero/illustration entrances"
+    elevation:
+      profile: flat
+      values: [0.0, 0.0, 0.5, 1.0, 1.5, 2.0]
+    typography:
+      display: { font_family: "DM Serif Display", weight: w400, tracking_pct: -2.0 }
+      headline: { font_family: "DM Serif Display", weight: w400, tracking_pct: -1.5 }
+      body: { font_family: "DM Sans", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w500, medium: w500, small: w500 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 0.6
+    density:
+      visual: comfortable
+    components:
+      app_bar_center_title: true
+      button_radius_token: xl
+      button_min_height: 56
+      card_elevation_token: level0
+      card_outline: none
+      nav_bar_height: 88
+      nav_label_behavior: alwaysShow
+      page_transition_android: SharedAxisPageTransitionsBuilder
+      splash_factory: InkRipple
+    aesthetic:
+      shadows: flat
+      glass: disabled
+    mobile_rating: strong
+    notes: "Full-bleed illustrations. One thought per screen. SharedAxis or Fade-through transitions. Large hero illustrations on every screen."
+
+  - name: "Tactile / Glass"
+    spacing:
+      base_dp: 8
+      curve: balanced
+      values: { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
+    radius:
+      profile: expressive
+      values: { xs: 12, sm: 16, md: 24, lg: 32, xl: 40 }
+    motion:
+      durations_ms: { instant: 50, fast: 150, standard: 250, slow: 400, expressive: 600 }
+      curves:
+        standard: Easing.emphasized
+        emphasized: Easing.emphasized
+        emphasized_accelerate: Easing.emphasizedAccelerate
+        emphasized_decelerate: Easing.emphasizedDecelerate
+        legacy: Easing.legacy
+      profile: "M3 emphasized + parallax tracking on hero; spring on dismiss"
+    elevation:
+      profile: heavy
+      values: [0.0, 1.0, 4.0, 8.0, 16.0, 24.0]
+    typography:
+      display: { font_family: "Inter", weight: w600, tracking_pct: -1.5 }
+      headline: { font_family: "Inter", weight: w500, tracking_pct: -0.5 }
+      body: { font_family: "Inter", weight: w400, tracking_pct: 0.0 }
+      title_weights: { large: w600, medium: w600, small: w600 }
+      label_weights: { large: w500, medium: w500, small: w500 }
+      mono: null
+    color:
+      contrast_level: 0.0
+      neutral_chroma: 0.7
+    density:
+      visual: standard
+    components:
+      app_bar_center_title: true
+      button_radius_token: xl
+      button_min_height: 48
+      card_elevation_token: level1
+      card_outline: hairline
+      nav_bar_height: 80
+      nav_label_behavior: alwaysShow
+      page_transition_android: CupertinoPageTransitionsBuilder
+      splash_factory: InkRipple
+    aesthetic:
+      shadows: heavy
+      glass: heavy
+    mobile_rating: strong
+    notes: "Translucent surfaces. Parallax. BackdropFilter blur 24. Navbar: glass surface. Cards: blurred translucent. Strong on iOS, medium on Android."
